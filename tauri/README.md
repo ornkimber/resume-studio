@@ -1,8 +1,10 @@
 # Resume Studio — version 0.1
 
-A local Tauri desktop application with a React/TypeScript editor and the existing
-Python Word renderer. All implementation is contained in this folder. The original
-scripts and resume files in the repository root are separate from this application.
+A local Tauri desktop application with a React/TypeScript editor and its own
+Python Word renderer. All application code, fixtures, dependencies, and build
+scripts are contained in this folder. The original CLI and Tkinter application
+live separately in [legacy-python/](../legacy-python/README.md); this application
+does not import them.
 
 ## First version
 
@@ -29,8 +31,10 @@ Development needs Python 3.11+, a supported Node.js LTS (22.12+ or 24+), npm, Ru
 Microsoft C++ Build Tools, and WebView2 on Windows. The packaged desktop app includes
 its Python interpreter and libraries. Word is only needed for your subsequent PDF export.
 
+From the repository root:
+
 ```powershell
-cd resume-studio
+cd tauri
 python -m pip install -r python/requirements.txt
 npm.cmd ci
 npm.cmd run desktop
@@ -88,6 +92,12 @@ final pagination; the embedded preview is not used to produce the DOCX or PDF.
 
 ## Storage and recovery
 
+Use **Export YAML** above the source editor to save the selected **Resume** or
+**Style** as a `.yaml` file. YAML sources retain their comments and formatting.
+TOML sources export a converted YAML copy without changing the draft or its
+history; comments are omitted from that copy. The adjacent **Export TOML** icon
+also saves the original source when editing TOML.
+
 The desktop workspace is saved in Tauri's application data directory, normally
 `%APPDATA%\org.resumestudio.desktop\workspace.json` on Windows. A
 `workspace.backup.json` holds the preceding saved workspace. The native app flushes
@@ -107,7 +117,8 @@ workspace has a 12 MB limit; individual source files have a 2 MB limit.
 
 - `src/`: React workspace, CodeMirror editors/diffs, DOCX preview, format conversion.
 - `src-tauri/`: native dialogs, atomic file writes, workspace persistence, Python process bridge.
-- `python/original_renderer.py`: an unchanged copy of the existing generator.
+- `python/original_renderer.py`: a local copy of the original generator, bundled
+  with this app so it runs independently of `legacy-python/`.
 - `python/engine.py`: parsing, validation, JSON protocol, and orchestration of the
   original rendering functions. Each request runs in an isolated process with a
   60-second desktop timeout; logs never share stdout with the JSON response.
@@ -144,4 +155,5 @@ TypeScript tests verify lossless YAML/TOML content conversion and workspace chec
 Playwright tests run the real Python engine in headless Microsoft Edge and exercise
 editing, previews, revisions, comparisons, restoring, exporting, persistence,
 errors, and source scrolling. Local runs use Microsoft Edge; CI installs and uses
-Playwright Chromium. See the root README for CI and draft-release instructions.
+Playwright Chromium. See the [repository README](../README.md) for CI and
+draft-release instructions.

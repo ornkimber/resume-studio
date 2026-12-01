@@ -22,7 +22,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: resume-studio
+        working-directory: tauri
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -31,12 +31,12 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: resume-studio/package-lock.json
+          cache-dependency-path: tauri/package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: resume-studio/python/requirements*.txt
+          cache-dependency-path: tauri/python/requirements*.txt
       - name: Install pinned Rust toolchain
         run: rustup show active-toolchain
       - name: Install dependencies
@@ -53,6 +53,12 @@ jobs:
         run: python ../scripts/check_release_version.py
       - name: TypeScript and Python tests
         run: npm test
+      - name: Legacy Python smoke tests
+        working-directory: legacy-python
+        run: |
+          python generate_resume.py --input resume_en.yaml --config style_config.yaml --lang en --output resume_en.docx
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python generate_resume.py --input resume_zh.yaml --config style_config.yaml --lang zh --output resume_zh.docx
       - name: Install browser for UI tests
         run: npx playwright install chromium
       - name: UI integration tests
@@ -82,8 +88,8 @@ jobs:
         with:
           name: resume-studio-windows-x64
           path: |
-            resume-studio/src-tauri/target/release/bundle/nsis/*-setup.exe
-            resume-studio/src-tauri/target/release/bundle/nsis/SHA256SUMS.txt
+            tauri/src-tauri/target/release/bundle/nsis/*-setup.exe
+            tauri/src-tauri/target/release/bundle/nsis/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
       - name: Upload test diagnostics on failure
@@ -91,7 +97,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ui-test-diagnostics
-          path: resume-studio/test-results/
+          path: tauri/test-results/
           if-no-files-found: ignore
           retention-days: 7
 

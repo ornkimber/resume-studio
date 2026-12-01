@@ -5,14 +5,18 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: npm
-    directory: /resume-studio
+    directory: /tauri
     schedule:
       interval: weekly
   - package-ecosystem: pip
-    directory: /resume-studio/python
+    directory: /tauri/python
     schedule:
       interval: weekly
   - package-ecosystem: cargo
-    directory: /resume-studio/src-tauri
+    directory: /tauri/src-tauri
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /legacy-python
     schedule:
       interval: weekly

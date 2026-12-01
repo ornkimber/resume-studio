@@ -11,18 +11,18 @@ errors = []
 paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
 for name in filter(None, paths):
     path = PurePosixPath(name)
-    if set(path.parts) & {"node_modules", "target", "dist", "build", "__pycache__", ".test-data", "test-results", "playwright-report", ".venv", "private", ".cache"}:
+    if set(path.parts) & {"node_modules", "target", "dist", "build", "__pycache__", ".test-data", "test-results", "playwright-report", ".venv", "private", "workspace", "resume_history", ".cache"}:
         errors.append(f"Local/generated directory is tracked: {name}")
-    if path.suffix.lower() in {".docx", ".pdf", ".log", ".exe", ".bak", ".pyc", ".tmp", ".tsbuildinfo"} or path.name.startswith("workspace") and path.suffix == ".json":
+    if path.suffix.lower() in {".docx", ".pdf", ".log", ".exe", ".bak", ".pyc", ".tmp", ".tsbuildinfo"} or path.name.startswith(("workspace", "resume-studio-backup")) and path.suffix == ".json":
         errors.append(f"Local/generated file is tracked: {name}")
     if path.name == ".env" or path.name.startswith(".env.") and path.name != ".env.example":
         errors.append(f"Environment file is tracked: {name}")
 
 for language, expected in (("en", "John Doe"), ("zh", "陈大文")):
-    source = ROOT / f"resume_{language}.yaml"
-    fixture = ROOT / f"resume-studio/fixtures/resume_{language}.yaml"
+    source = ROOT / "legacy-python" / f"resume_{language}.yaml"
+    fixture = ROOT / f"tauri/fixtures/resume_{language}.yaml"
     if source.read_bytes() != fixture.read_bytes():
-        errors.append(f"Root and application sample differ: {source.name}")
+        errors.append(f"Legacy and Tauri sample differ: {source.name}")
     sample = yaml.safe_load(source.read_text(encoding="utf-8"))
     if sample["profile"]["name"] != expected:
         errors.append(f"Public sample must use {expected}: {source.name}")

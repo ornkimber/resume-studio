@@ -31,6 +31,10 @@ Thumbs.db
 *.tmp
 *.tsbuildinfo
 workspace*.json
+resume-studio-backup*.json
+# Personal resume sources, revisions, and assessment notes
+workspace/
+resume_history/
 private/
 .test-data/
 test-results/

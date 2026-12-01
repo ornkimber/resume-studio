@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import tomllib
 
-root = Path(__file__).resolve().parents[1] / "resume-studio"
+root = Path(__file__).resolve().parents[1] / "tauri"
 versions = {
     json.loads((root / "package.json").read_text(encoding="utf-8"))["version"],
     json.loads((root / "src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"],

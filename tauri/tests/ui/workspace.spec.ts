@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { parse as parseYaml } from 'yaml';
 const fixture = (name: string) => readFileSync(new URL('../../fixtures/' + name, import.meta.url), 'utf8');
 const initialWorkspace = () => ({ activeId: 'english', documents: [
   { id: 'english', title: 'English resume', language: 'en', resume: fixture('resume_en.yaml'), style: fixture('style_config.yaml'), resumeFormat: 'yaml', styleFormat: 'yaml' },
@@ -64,6 +65,34 @@ test('Chinese source retains Chinese preview and styles', async ({ page }) => {
   await page.keyboard.press('Control+End');
   await expect(page.locator('.source-container')).toContainText('[language_overrides.zh');
 });
+
+for (const language of ['en', 'zh']) {
+  test(`exports ${language} resume and style as YAML without changing the draft`, async ({ page, request }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: language === 'en' ? /English resume English/ : /中文简历 Chinese/ }).click();
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+    for (const source of ['Resume', 'Style']) {
+      await page.getByRole('button', { name: source, exact: true }).click();
+      const filename = source === 'Resume' ? `resume_${language}` : 'style_config';
+      const downloadText = async (format: 'YAML' | 'TOML') => {
+        const pending = page.waitForEvent('download');
+        await page.getByRole('button', { name: `Export ${format}`, exact: true }).click();
+        const download = await pending;
+        expect(download.suggestedFilename()).toBe(`${filename}.${format.toLowerCase()}`);
+        return readFileSync((await download.path())!, 'utf8');
+      };
+      expect(await downloadText('YAML')).toBe(fixture(`${filename}.yaml`));
+      await page.getByLabel('Source format').selectOption('toml');
+      await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+      const beforeExport = await (await request.get('/api/workspace')).json();
+      expect(parseYaml(await downloadText('YAML'))).toEqual(parseYaml(fixture(`${filename}.yaml`)));
+      await expect(page.getByLabel('Source format')).toHaveValue('toml');
+      const current = beforeExport.documents.find((document: { language: string }) => document.language === language);
+      expect(await downloadText('TOML')).toBe(current[source.toLowerCase()]);
+      expect(await (await request.get('/api/workspace')).json()).toEqual(beforeExport);
+    }
+  });
+}
 
 for (const width of [1440, 900]) {
   test(`source editor scrolls independently at ${width}px`, async ({ page }) => {

@@ -459,11 +459,13 @@ h1 {
 }
 .file-toolbar>div {
   display:flex;
-  gap:7px
+  gap:7px;
+  flex-shrink:0
 }
 .file-toolbar button {
-  color:#98a58d;
-  padding:3px
+  color:#657e55;
+  padding:3px;
+  white-space:nowrap
 }
 .source-container {
   flex:1;
